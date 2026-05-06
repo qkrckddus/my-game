@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>숫자 맞추기 게임 (Up & Down)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .game-container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(to right, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        p.description {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            font-size: 18px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .message {
+            font-size: 18px;
+            font-weight: 600;
+            min-height: 27px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .attempts-display {
+            font-size: 14px;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .pop {
+            animation: pop 0.5s ease;
+            color: #10b981 !important; /* Green for success */
+        }
+        
+        .up {
+            color: #ef4444; /* Red for up */
+        }
+        
+        .down {
+            color: #3b82f6; /* Blue for down */
+        }
+
+        #resetBtn {
+            display: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        #resetBtn:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container" id="gameCard">
+        <h1>숫자 맞추기 게임 🎮</h1>
+        <p class="description">1부터 100 사이의 숫자를 맞춰보세요!</p>
+        
+        <div class="input-group">
+            <input type="number" id="guessInput" placeholder="숫자 입력 (1~100)" min="1" max="100">
+            <button id="guessBtn" onclick="checkGuess()">확인</button>
+        </div>
+        
+        <div class="message" id="messageText">준비가 완료되었습니다!</div>
+        <div class="attempts-display">시도 횟수: <span id="attemptsCount">0</span>번</div>
+        
+        <button id="resetBtn" onclick="resetGame()">다시 하기 🔄</button>
+    </div>
+
+    <script>
+        let secretNumber = Math.floor(Math.random() * 100) + 1;
+        let attempts = 0;
+        let gameOver = false;
+
+        const guessInput = document.getElementById('guessInput');
+        const messageText = document.getElementById('messageText');
+        const attemptsCount = document.getElementById('attemptsCount');
+        const gameCard = document.getElementById('gameCard');
+        const resetBtn = document.getElementById('resetBtn');
+        const guessBtn = document.getElementById('guessBtn');
+
+        // Allow pressing Enter key
+        guessInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkGuess();
+            }
+        });
+
+        function checkGuess() {
+            if (gameOver) return;
+
+            const userGuess = parseInt(guessInput.value);
+
+            // Check for valid input
+            if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+                showMessage('❌ 1에서 100 사이의 숫자를 입력해주세요!', 'shake', '');
+                return;
+            }
+
+            attempts++;
+            attemptsCount.textContent = attempts;
+
+            if (userGuess < secretNumber) {
+                showMessage('🔺 업 (UP)! 더 큰 숫자입니다.', 'shake', 'up');
+            } else if (userGuess > secretNumber) {
+                showMessage('🔻 다운 (DOWN)! 더 작은 숫자입니다.', 'shake', 'down');
+            } else {
+                showMessage(`🎉 정답입니다! ${attempts}번 만에 맞추셨어요!`, 'pop', '');
+                endGame();
+            }
+            
+            guessInput.value = '';
+            guessInput.focus();
+        }
+
+        function showMessage(text, animClass, colorClass) {
+            messageText.textContent = text;
+            
+            // Remove previous classes
+            messageText.className = 'message';
+            gameCard.classList.remove('shake');
+            
+            // Force a reflow to restart animation
+            void messageText.offsetWidth;
+            
+            // Add new classes
+            if (animClass) {
+                if (animClass === 'shake') {
+                    gameCard.classList.add('shake');
+                } else {
+                    messageText.classList.add(animClass);
+                }
+            }
+            if (colorClass) messageText.classList.add(colorClass);
+        }
+
+        function endGame() {
+            gameOver = true;
+            guessInput.disabled = true;
+            guessBtn.disabled = true;
+            resetBtn.style.display = 'block';
+        }
+
+        function resetGame() {
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            gameOver = false;
+            
+            attemptsCount.textContent = attempts;
+            showMessage('준비가 완료되었습니다!', '', '');
+            
+            guessInput.disabled = false;
+            guessBtn.disabled = false;
+            guessInput.value = '';
+            resetBtn.style.display = 'none';
+            guessInput.focus();
+        }
+    </script>
+</body>
+</html>
